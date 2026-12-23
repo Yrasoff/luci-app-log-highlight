@@ -2,7 +2,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 name=luci-app-log-highlight
-ver=0.9.0_rc1-r1
+ver=1.0.0-r1
 out="$PWD/dist"
 mkdir -p "$out"
 stage=$(mktemp -d)

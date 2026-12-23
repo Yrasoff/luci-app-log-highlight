@@ -1,16 +1,16 @@
 #!/bin/sh
-# luci-app-log-highlight 0.9.0-rc.1, standalone beta installer
+# luci-app-log-highlight 1.0.0, standalone installer
 set -eu
 STATE=/usr/share/log-highlight-beta
 MARK="$STATE/standalone"
 CONFIG=/etc/config/log-highlight
-FILES='/www/luci-static/resources/log-highlight/config-v090.js
-/www/luci-static/resources/log-highlight/engine-v090.js
-/www/luci-static/resources/log-highlight/extras-v090.js
-/www/luci-static/resources/log-highlight/viewer-v090.js
-/www/luci-static/resources/view/log-highlight/dmesg-v090.js
-/www/luci-static/resources/view/log-highlight/settings-v090.js
-/www/luci-static/resources/view/log-highlight/syslog-v090.js
+FILES='/www/luci-static/resources/log-highlight/config-v100.js
+/www/luci-static/resources/log-highlight/engine-v100.js
+/www/luci-static/resources/log-highlight/extras-v100.js
+/www/luci-static/resources/log-highlight/viewer-v100.js
+/www/luci-static/resources/view/log-highlight/dmesg-v100.js
+/www/luci-static/resources/view/log-highlight/settings-v100.js
+/www/luci-static/resources/view/log-highlight/syslog-v100.js
 /usr/share/luci/menu.d/zz-luci-app-log-highlight.json
 /usr/share/rpcd/acl.d/luci-app-log-highlight.json'
 LEGACY='/www/luci-static/resources/log-highlight/config-v041.js
@@ -36,7 +36,14 @@ LEGACY='/www/luci-static/resources/log-highlight/config-v041.js
 /www/luci-static/resources/view/log-highlight/syslog-v041.js
 /www/luci-static/resources/view/log-highlight/syslog-v050.js
 /www/luci-static/resources/view/log-highlight/syslog-v070.js
-/www/luci-static/resources/view/log-highlight/syslog.js'
+/www/luci-static/resources/view/log-highlight/syslog.js
+/www/luci-static/resources/log-highlight/extras-v090.js
+/www/luci-static/resources/log-highlight/engine-v090.js
+/www/luci-static/resources/log-highlight/config-v090.js
+/www/luci-static/resources/log-highlight/viewer-v090.js
+/www/luci-static/resources/view/log-highlight/settings-v090.js
+/www/luci-static/resources/view/log-highlight/syslog-v090.js
+/www/luci-static/resources/view/log-highlight/dmesg-v090.js'
 fail() { printf '%s\n' "$*" >&2; exit 1; }
 [ "$(id -u)" = 0 ] || fail "Run as root."
 installed_pkg() {
@@ -98,10 +105,10 @@ write_stage() {
     mkdir -p "$(dirname "$f")"
     cat > "$f"
 }
-write_stage '/www/luci-static/resources/log-highlight/config-v090.js' <<'LH_FILE_0'
+write_stage '/www/luci-static/resources/log-highlight/config-v100.js' <<'LH_FILE_0'
 'use strict';
 'require rpc';
-'require log-highlight.engine-v090 as engine';
+'require log-highlight.engine-v100 as engine';
 
 const NAME='log-highlight';
 const get=rpc.declare({object:'uci',method:'get',params:['config'],expect:{values:{}},reject:true});
@@ -187,7 +194,7 @@ async function save(original,draft) {
 async function resolvePending(keep) { if(keep)await commit(NAME);else await revert(NAME);return load(); }
 return L.Class.extend({validNoise,model,active,different,read,load,save,resolvePending});
 LH_FILE_0
-write_stage '/www/luci-static/resources/log-highlight/engine-v090.js' <<'LH_FILE_1'
+write_stage '/www/luci-static/resources/log-highlight/engine-v100.js' <<'LH_FILE_1'
 'use strict';
 
 const levels = ['emerg','alert','crit','err','warn','notice','info','debug'];
@@ -376,10 +383,10 @@ function filter(entries, f) {
 
 return L.Class.extend({ builtinDefaults,colorDefaults,validBuiltin,builtinColor,builtinPair, levels, facilities, ruleColors, palette, validColor, colorPair, paletteCSS, readSettings, defaults, counts, fromText, kernelLines, valid4, valid6, tokens, styleOf, filter });
 LH_FILE_1
-write_stage '/www/luci-static/resources/log-highlight/extras-v090.js' <<'LH_FILE_2'
+write_stage '/www/luci-static/resources/log-highlight/extras-v100.js' <<'LH_FILE_2'
 'use strict';
-'require log-highlight.engine-v090 as engine';
-'require log-highlight.config-v090 as config';
+'require log-highlight.engine-v100 as engine';
+'require log-highlight.config-v100 as config';
 
 function quickFilter(rows,key) {
     switch(key) {
@@ -465,16 +472,16 @@ function scrollStart(node){
 }
 return L.Class.extend({advancedFilter,scrollStart,quickFilter,plainText,fileStamp,download,copyText,backup,parseBackup,moveRule});
 LH_FILE_2
-write_stage '/www/luci-static/resources/log-highlight/viewer-v090.js' <<'LH_FILE_3'
+write_stage '/www/luci-static/resources/log-highlight/viewer-v100.js' <<'LH_FILE_3'
 'use strict';
 'require view';
 'require fs';
 'require rpc';
 'require poll';
 'require uci';
-'require log-highlight.engine-v090 as engine';
-'require log-highlight.config-v090 as settings';
-'require log-highlight.extras-v090 as extras';
+'require log-highlight.engine-v100 as engine';
+'require log-highlight.config-v100 as settings';
+'require log-highlight.extras-v100 as extras';
 
 // Read the actual background after LuCI attaches the view, including nested theme panels.
 function syncTheme(box,counters) {
@@ -686,7 +693,7 @@ return L.Class.extend({
                     const matched=rules.length?visibleRows.filter(r=>rules.some(rule=>r.text.includes(rule.keyword))).length:0;
                     configStatus.textContent=configError
                         ? tr('Unable to read highlight configuration; last available settings used: ','Не удалось прочитать настройки подсветки; используются последние доступные настройки: ')+configError
-                        : tr('Active rules: ','Активных правил: ')+(enabled?rules.length:0)+tr(' · Matched rows: ',' · Совпавших строк: ')+matched+' · 0.9.0-rc.1';
+                        : tr('Active rules: ','Активных правил: ')+(enabled?rules.length:0)+tr(' · Matched rows: ',' · Совпавших строк: ')+matched+' · 1.0.0';
                     counters.hidden=!flags.counters;
                     const signature=JSON.stringify([enabled,flags,rules,opts.colors,visibleRows.map(r=>[r.text,r.severity])]);
                     status.textContent=failure?tr('Unable to load log: ','Не удалось загрузить журнал: ')+failure:'';
@@ -797,17 +804,17 @@ return L.Class.extend({
     }
 });
 LH_FILE_3
-write_stage '/www/luci-static/resources/view/log-highlight/dmesg-v090.js' <<'LH_FILE_4'
+write_stage '/www/luci-static/resources/view/log-highlight/dmesg-v100.js' <<'LH_FILE_4'
 'use strict';
-'require log-highlight.viewer-v090 as viewer';
+'require log-highlight.viewer-v100 as viewer';
 return viewer.make(true);
 LH_FILE_4
-write_stage '/www/luci-static/resources/view/log-highlight/settings-v090.js' <<'LH_FILE_5'
+write_stage '/www/luci-static/resources/view/log-highlight/settings-v100.js' <<'LH_FILE_5'
 'use strict';
 'require view';
-'require log-highlight.engine-v090 as engine';
-'require log-highlight.config-v090 as config';
-'require log-highlight.extras-v090 as extras';
+'require log-highlight.engine-v100 as engine';
+'require log-highlight.config-v100 as config';
+'require log-highlight.extras-v100 as extras';
 
 const tr=(en,ru)=>/^ru\b/i.test(document.documentElement.lang||L.env.lang||'')?ru:en;
 const labels={
@@ -883,7 +890,7 @@ return view.extend({
     handleSaveApply:null,handleSave:null,handleReset:null,
     async load(){try{return await config.load();}catch(e){return {error:String(e.message||e)};}},
     render(initial){
-        if(initial.error)return E('div',{},[E('h2',{},'Log Highlight 0.9.0-rc.1'),E('p',{},tr('Cannot read configuration: ','Не удалось прочитать конфигурацию: ')+initial.error)]);
+        if(initial.error)return E('div',{},[E('h2',{},'Log Highlight 1.0.0'),E('p',{},tr('Cannot read configuration: ','Не удалось прочитать конфигурацию: ')+initial.error)]);
         let original=copy(initial.state),draft=copy(original),pending=initial.pending,busy=false;
         const root=E('div',{'class':'lh-editor'});
         const flagsPanel=E('div',{'class':'lh-editor-panel'});
@@ -1032,16 +1039,16 @@ return view.extend({
         rulesPanel.appendChild(E('h3',{},tr('Custom rules','Пользовательские правила')));
         rulesPanel.appendChild(E('p',{},tr('First match wins; case-sensitive. Add or delete locally, then save.','Первое совпадение имеет высший приоритет. Учитывается регистр. Добавление и удаление выполняются локально до сохранения.')));
         rulesPanel.appendChild(list);rulesPanel.appendChild(add);
-        root.appendChild(E('style',{},css));root.appendChild(E('h2',{},'Log Highlight 0.9.0-rc.1'));
+        root.appendChild(E('style',{},css));root.appendChild(E('h2',{},'Log Highlight 1.0.0'));
         root.appendChild(pendingPanel);root.appendChild(flagsPanel);root.appendChild(builtinPanel);root.appendChild(noisePanel);root.appendChild(rulesPanel);
         root.appendChild(E('div',{'class':'lh-editor-actions'},[exportBtn,importBtn,importFile,stateLabel,reset,save]));root.appendChild(message);
         redraw();return root;
     }
 });
 LH_FILE_5
-write_stage '/www/luci-static/resources/view/log-highlight/syslog-v090.js' <<'LH_FILE_6'
+write_stage '/www/luci-static/resources/view/log-highlight/syslog-v100.js' <<'LH_FILE_6'
 'use strict';
-'require log-highlight.viewer-v090 as viewer';
+'require log-highlight.viewer-v100 as viewer';
 return viewer.make(false);
 LH_FILE_6
 write_stage '/etc/config/log-highlight' <<'LH_FILE_7'
@@ -1064,7 +1071,7 @@ write_stage '/usr/share/luci/menu.d/zz-luci-app-log-highlight.json' <<'LH_FILE_8
     "order": 1,
     "action": {
       "type": "view",
-      "path": "log-highlight/syslog-v090"
+      "path": "log-highlight/syslog-v100"
     },
     "depends": {
       "acl": [
@@ -1077,7 +1084,7 @@ write_stage '/usr/share/luci/menu.d/zz-luci-app-log-highlight.json' <<'LH_FILE_8
     "order": 2,
     "action": {
       "type": "view",
-      "path": "log-highlight/dmesg-v090"
+      "path": "log-highlight/dmesg-v100"
     },
     "depends": {
       "acl": [
@@ -1090,7 +1097,7 @@ write_stage '/usr/share/luci/menu.d/zz-luci-app-log-highlight.json' <<'LH_FILE_8
     "order": 3,
     "action": {
       "type": "view",
-      "path": "log-highlight/settings-v090"
+      "path": "log-highlight/settings-v100"
     },
     "depends": {
       "acl": [
@@ -1153,9 +1160,9 @@ if [ ! -e "$CONFIG" ]; then
     cp "$STAGE$CONFIG" "$CONFIG"
     chmod 644 "$CONFIG"
 fi
-printf '%s\n' '0.9.0-rc.1' > "$MARK"
+printf '%s\n' '1.0.0' > "$MARK"
 COMMITTED=1
 if [ "$UPGRADE" = 1 ]; then for f in $LEGACY; do rm -f "$f"; done; fi
 refresh
-echo "Installed Log Highlight 0.9.0-rc.1."
+echo "Installed Log Highlight 1.0.0."
 echo "Sign out of LuCI, sign in again, and press Ctrl+F5."

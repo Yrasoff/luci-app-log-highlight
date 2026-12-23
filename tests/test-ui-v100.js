@@ -26,9 +26,9 @@ global.E=(tag,attrs,children)=>Array.isArray(tag)?new El('fragment',{},attrs):ne
 global.L={Class:{extend:x=>x},env:{lang:'ru'}};
 global._=x=>x;
 global.document={documentElement:{lang:'ru'},createDocumentFragment:()=>new El('fragment'),createElement:t=>new El(t),createTextNode:t=>{const e=new El('#text');e.text=t;return e;}};
-const engine=new Function('L',read('log-highlight/engine-v090.js'))(L);
+const engine=new Function('L',read('log-highlight/engine-v100.js'))(L);
 const view={extend:x=>x};
-const extras=new Function('engine','config',read('log-highlight/extras-v090.js'))(engine,{validNoise:s=>typeof s==='string'&&s.length<=4096});
+const extras=new Function('engine','config',read('log-highlight/extras-v100.js'))(engine,{validNoise:s=>typeof s==='string'&&s.length<=4096});
 let copied='',downloaded='';extras.copyText=async t=>{copied=t};extras.download=t=>{downloaded=t};
 const uci={load:async()=>{},get:()=>({}),sections:(conf,type)=>type==='rule'?[{keyword:'dnscrypt-proxy',color:'#AB12CD'}]:[]};
 let reads=0,pollTask;
@@ -50,7 +50,7 @@ const config={
 };
 const findButton=(root,label)=>root.querySelectorAll('button').find(e=>e.textContent===label);
 (async()=>{
- const viewer=new Function('view','fs','rpc','poll','uci','engine','settings','extras',read('log-highlight/viewer-v090.js'))(view,{},rpc,{add(t){pollTask=t}},uci,engine,config,extras).make(false);
+ const viewer=new Function('view','fs','rpc','poll','uci','engine','settings','extras',read('log-highlight/viewer-v100.js'))(view,{},rpc,{add(t){pollTask=t}},uci,engine,config,extras).make(false);
  const root=viewer.render(await viewer.load());
  const log=root.querySelector('.lh-viewer');
  assert.equal(log.children[0].className,'lh-green');
@@ -75,7 +75,7 @@ const findButton=(root,label)=>root.querySelectorAll('button').find(e=>e.textCon
  findButton(root,'Сбросить фильтры').dispatchEvent(new Event('click'));assert.match(log.textContent,/INFRA_PORT_BLOCK/);
  root.scrollTop=500;document.documentElement.scrollTop=500;
  findButton(root,'Scroll to head').dispatchEvent(new Event('click'));assert.equal(root.scrollTop,0);assert.equal(document.documentElement.scrollTop,0);
- const settings=new Function('view','engine','config','extras',read('view/log-highlight/settings-v090.js'))(view,engine,config,extras);
+ const settings=new Function('view','engine','config','extras',read('view/log-highlight/settings-v100.js'))(view,engine,config,extras);
  const page=settings.render(await settings.load());
  const save=findButton(page,'Сохранить настройки'),add=findButton(page,'Добавить правило');
  assert.equal(save.disabled,true);
@@ -100,5 +100,5 @@ const findButton=(root,label)=>root.querySelectorAll('button').find(e=>e.textCon
  assert.equal(writes,0);save.dispatchEvent(new Event('click'));
  await new Promise(r=>setTimeout(r,0));
  assert.equal(writes,1);assert.equal(current.rules[0].color,'purple');
- console.log('PASS: 0.9.0 mocked counter filters, copy/download, pause/manual/resume, duplicate/order/no-op and swatch save');
+ console.log('PASS: 1.0.0 mocked counter filters, copy/download, pause/manual/resume, duplicate/order/no-op and swatch save');
 })().catch(err=>{console.error(err);process.exit(1)});

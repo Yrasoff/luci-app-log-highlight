@@ -4,9 +4,9 @@
 'require rpc';
 'require poll';
 'require uci';
-'require log-highlight.engine-v090 as engine';
-'require log-highlight.config-v090 as settings';
-'require log-highlight.extras-v090 as extras';
+'require log-highlight.engine-v100 as engine';
+'require log-highlight.config-v100 as settings';
+'require log-highlight.extras-v100 as extras';
 
 // Read the actual background after LuCI attaches the view, including nested theme panels.
 function syncTheme(box,counters) {
@@ -218,7 +218,7 @@ return L.Class.extend({
                     const matched=rules.length?visibleRows.filter(r=>rules.some(rule=>r.text.includes(rule.keyword))).length:0;
                     configStatus.textContent=configError
                         ? tr('Unable to read highlight configuration; last available settings used: ','Не удалось прочитать настройки подсветки; используются последние доступные настройки: ')+configError
-                        : tr('Active rules: ','Активных правил: ')+(enabled?rules.length:0)+tr(' · Matched rows: ',' · Совпавших строк: ')+matched+' · 0.9.0-rc.1';
+                        : tr('Active rules: ','Активных правил: ')+(enabled?rules.length:0)+tr(' · Matched rows: ',' · Совпавших строк: ')+matched+' · 1.0.0';
                     counters.hidden=!flags.counters;
                     const signature=JSON.stringify([enabled,flags,rules,opts.colors,visibleRows.map(r=>[r.text,r.severity])]);
                     status.textContent=failure?tr('Unable to load log: ','Не удалось загрузить журнал: ')+failure:'';

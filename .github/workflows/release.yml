@@ -2,7 +2,7 @@ name: Build Log Highlight
 on:
   workflow_dispatch:
   push:
-    tags: ['v0.9.0-rc.1']
+    tags: ['v1.0.0']
 permissions:
   contents: read
 jobs:
@@ -29,10 +29,10 @@ jobs:
           bash build.sh openwrt-imagebuilder-25* apk
           bash build.sh openwrt-imagebuilder-24* ipk
           bash tests/packages.sh openwrt-imagebuilder-25* openwrt-imagebuilder-24*
-          cp install-log-highlight.sh dist/install-log-highlight-0.9.0-rc.1.sh
+          cp install-log-highlight.sh dist/install-log-highlight-1.0.0.sh
           cd dist
           sha256sum *.apk *.ipk *.sh > SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
-          name: luci-app-log-highlight-0.9.0-rc.1
+          name: luci-app-log-highlight-1.0.0
           path: dist/

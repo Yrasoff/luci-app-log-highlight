@@ -1,6 +1,6 @@
 'use strict';
-'require log-highlight.engine-v090 as engine';
-'require log-highlight.config-v090 as config';
+'require log-highlight.engine-v100 as engine';
+'require log-highlight.config-v100 as config';
 
 function quickFilter(rows,key) {
     switch(key) {

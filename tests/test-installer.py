@@ -31,7 +31,11 @@ with tempfile.TemporaryDirectory() as td:
     run()
     assert cfg.read_bytes()==saved_cfg
     assert native.read_text()=='native'
+    assert not list(fake.rglob('*-v090.js'))
+    assert len(list(fake.rglob('*-v100.js')))==7
+    assert (fake/'usr/share/log-highlight-beta/standalone').read_text().strip()=='1.0.0'
     run('--remove')
+    assert not list(fake.rglob('*-v100.js'))
     assert cfg.read_bytes()==saved_cfg
     assert native.read_text()=='native'
     assert not (fake/'usr/share/luci/menu.d/zz-luci-app-log-highlight.json').exists()

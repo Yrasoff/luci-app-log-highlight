@@ -2,7 +2,7 @@
 import json, pathlib, os
 from playwright.sync_api import sync_playwright
 base=pathlib.Path(__file__).resolve().parents[1]/'luci-app-log-highlight/htdocs/luci-static/resources'
-source={name:(base/'log-highlight'/f'{name}-v090.js').read_text() for name in ('engine','extras','viewer')}
+source={name:(base/'log-highlight'/f'{name}-v100.js').read_text() for name in ('engine','extras','viewer')}
 html='''<!doctype html><html lang="ru"><meta charset="utf-8"><style>
 body{margin:0;min-height:1800px}.header{position:fixed;top:0;height:40px;background:#888;width:100%;z-index:5}
 #panel{height:540px;overflow:auto;margin-top:100px;border:1px solid #ccc}

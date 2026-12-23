@@ -4,7 +4,7 @@
     "order": 1,
     "action": {
       "type": "view",
-      "path": "log-highlight/syslog-v090"
+      "path": "log-highlight/syslog-v100"
     },
     "depends": {
       "acl": [
@@ -17,7 +17,7 @@
     "order": 2,
     "action": {
       "type": "view",
-      "path": "log-highlight/dmesg-v090"
+      "path": "log-highlight/dmesg-v100"
     },
     "depends": {
       "acl": [
@@ -30,7 +30,7 @@
     "order": 3,
     "action": {
       "type": "view",
-      "path": "log-highlight/settings-v090"
+      "path": "log-highlight/settings-v100"
     },
     "depends": {
       "acl": [

@@ -1,8 +1,8 @@
 'use strict';
 'require view';
-'require log-highlight.engine-v090 as engine';
-'require log-highlight.config-v090 as config';
-'require log-highlight.extras-v090 as extras';
+'require log-highlight.engine-v100 as engine';
+'require log-highlight.config-v100 as config';
+'require log-highlight.extras-v100 as extras';
 
 const tr=(en,ru)=>/^ru\b/i.test(document.documentElement.lang||L.env.lang||'')?ru:en;
 const labels={
@@ -78,7 +78,7 @@ return view.extend({
     handleSaveApply:null,handleSave:null,handleReset:null,
     async load(){try{return await config.load();}catch(e){return {error:String(e.message||e)};}},
     render(initial){
-        if(initial.error)return E('div',{},[E('h2',{},'Log Highlight 0.9.0-rc.1'),E('p',{},tr('Cannot read configuration: ','Не удалось прочитать конфигурацию: ')+initial.error)]);
+        if(initial.error)return E('div',{},[E('h2',{},'Log Highlight 1.0.0'),E('p',{},tr('Cannot read configuration: ','Не удалось прочитать конфигурацию: ')+initial.error)]);
         let original=copy(initial.state),draft=copy(original),pending=initial.pending,busy=false;
         const root=E('div',{'class':'lh-editor'});
         const flagsPanel=E('div',{'class':'lh-editor-panel'});
@@ -227,7 +227,7 @@ return view.extend({
         rulesPanel.appendChild(E('h3',{},tr('Custom rules','Пользовательские правила')));
         rulesPanel.appendChild(E('p',{},tr('First match wins; case-sensitive. Add or delete locally, then save.','Первое совпадение имеет высший приоритет. Учитывается регистр. Добавление и удаление выполняются локально до сохранения.')));
         rulesPanel.appendChild(list);rulesPanel.appendChild(add);
-        root.appendChild(E('style',{},css));root.appendChild(E('h2',{},'Log Highlight 0.9.0-rc.1'));
+        root.appendChild(E('style',{},css));root.appendChild(E('h2',{},'Log Highlight 1.0.0'));
         root.appendChild(pendingPanel);root.appendChild(flagsPanel);root.appendChild(builtinPanel);root.appendChild(noisePanel);root.appendChild(rulesPanel);
         root.appendChild(E('div',{'class':'lh-editor-actions'},[exportBtn,importBtn,importFile,stateLabel,reset,save]));root.appendChild(message);
         redraw();return root;

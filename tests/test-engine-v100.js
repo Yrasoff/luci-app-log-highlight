@@ -1,9 +1,9 @@
 const assert=require('node:assert/strict'),fs=require('fs'),path=require('path');
 const base=path.join(__dirname,'../luci-app-log-highlight/htdocs/luci-static/resources/log-highlight');
 const L={Class:{extend:x=>x}},load=f=>new Function('L',fs.readFileSync(path.join(base,f),'utf8'))(L);
-const engine=load('engine-v090.js'),model=engine.defaults();
+const engine=load('engine-v100.js'),model=engine.defaults();
 const config={validNoise:s=>typeof s==='string'&&s.length<=4096&&s.split('\n').length<=50&&s.split('\n').every(v=>v.length<=128)};
-const extras=new Function('L','engine','config',fs.readFileSync(path.join(base,'extras-v090.js'),'utf8'))(L,engine,config);
+const extras=new Function('L','engine','config',fs.readFileSync(path.join(base,'extras-v100.js'),'utf8'))(L,engine,config);
 const rows=[
 'kern.info: INFRA_PORT_BLOCK: SRC=192.0.2.1','daemon.err: INFRA_PORT_BLOCK: error','daemon.warn: warning','daemon.debug: diagnostic','daemon.info: dnsmasq-dhcp[1]: DHCPREQUEST(br-lan) 192.0.2.7','daemon.info: dnsmasq-dhcp[1]: DHCPACK(br-lan)','daemon.info: dnsmasq-dhcp[1]: DHCPNAK(br-lan)','authpriv.info: dropbear: Connection reset by peer','authpriv.info: luci: accepted login on /','authpriv.notice: dropbear: Password auth succeeded','authpriv.notice: dropbear: Child connection from','daemon.notice: hostapd: AP-STA-CONNECTED','daemon.notice: hostapd: AP-STA-DISCONNECTED','daemon.notice: openvpn: VERIFY OK',...engine.levels.map(l=>'daemon.'+l+': test')].map(engine.fromText);
 assert.deepEqual(rows.slice(0,14).map(row=>engine.styleOf(row,model.flags,[],model.colors)),['coral','err','warn','debug','sky','green','amber','amber','green','green','violet','green','amber','green']);
@@ -24,4 +24,4 @@ assert.deepEqual(extras.parseBackup(extras.backup(model),model.rules),model);
 const v1={format:'luci-app-log-highlight',version:1,flags:model.flags,rules:[{enabled:true,keyword:'dnsmasq',color:'green'}]};
 assert.deepEqual(extras.parseBackup(JSON.stringify(v1),model.rules),{...engine.defaults(),rules:model.rules});
 const broken=JSON.parse(extras.backup(model));broken.colors.err='red;display:none';assert.throws(()=>extras.parseBackup(JSON.stringify(broken),[]));
-console.log('PASS: 0.9.0 default color compatibility, built-ins and priority, advanced filters, protected errors, backup v1/v2');
+console.log('PASS: 1.0.0 default color compatibility, built-ins and priority, advanced filters, protected errors, backup v1/v2');

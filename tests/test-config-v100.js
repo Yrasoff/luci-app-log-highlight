@@ -2,7 +2,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');const path=require('node:path');
 const base=path.join(__dirname,'../luci-app-log-highlight/htdocs/luci-static/resources/log-highlight');
 const L={Class:{extend:x=>x}};
-const engine=new Function('L',fs.readFileSync(path.join(base,'engine-v090.js'),'utf8'))(L);
+const engine=new Function('L',fs.readFileSync(path.join(base,'engine-v100.js'),'utf8'))(L);
 const copy=x=>JSON.parse(JSON.stringify(x));
 let persisted={main:{'.type':'highlight',enabled:'1'},cfg01:{'.type':'rule','.index':1,enabled:'1',keyword:'dnscrypt-proxy',color:'green'}};
 let current=copy(persisted),pending=[],calls=[],seq=2;
@@ -18,7 +18,7 @@ const rpc={declare:({method})=>async(...args)=>{
     if(method==='revert'){current=copy(persisted);pending=[];return 0;}
     throw Error(method);
 }};
-const config=new Function('L','rpc','engine',fs.readFileSync(path.join(base,'config-v090.js'),'utf8'))(L,rpc,engine);
+const config=new Function('L','rpc','engine',fs.readFileSync(path.join(base,'config-v100.js'),'utf8'))(L,rpc,engine);
 (async()=>{
  let {state}=await config.load();assert.equal(config.active(state).rules[0].color,'green');
  assert.deepEqual(state.colors,engine.colorDefaults());assert.equal(state.noise,'');
@@ -48,5 +48,5 @@ const config=new Function('L','rpc','engine',fs.readFileSync(path.join(base,'con
  await assert.rejects(config.save(state,state),/Previous pending/);
  await config.resolvePending(false);assert.equal((await config.read()).rules[0].color,'violet');
  assert.equal(engine.styleOf(engine.fromText('[date] daemon.notice: dnscrypt-proxy: message'),config.active(state).flags,config.active(state).rules),'violet');
- console.log('PASS: 0.9.0 RPC no-op, scoped save, priority ordering, pending changes');
+ console.log('PASS: 1.0.0 RPC no-op, scoped save, priority ordering, pending changes');
 })().catch(e=>{console.error(e);process.exit(1)});
