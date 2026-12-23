@@ -1,0 +1,31 @@
+{
+  "luci-app-log-highlight": {
+    "description": "Access Log Highlight settings",
+    "read": {
+      "uci": [
+        "log-highlight"
+      ],
+      "ubus": {
+        "uci": [
+          "get",
+          "changes"
+        ]
+      }
+    },
+    "write": {
+      "uci": [
+        "log-highlight"
+      ],
+      "ubus": {
+        "uci": [
+          "set",
+          "add",
+          "delete",
+          "commit",
+          "revert",
+          "order"
+        ]
+      }
+    }
+  }
+}

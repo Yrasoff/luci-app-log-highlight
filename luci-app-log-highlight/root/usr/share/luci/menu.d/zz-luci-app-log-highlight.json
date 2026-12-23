@@ -1,0 +1,41 @@
+{
+  "admin/status/logs/syslog": {
+    "title": "System Log",
+    "order": 1,
+    "action": {
+      "type": "view",
+      "path": "log-highlight/syslog-v090"
+    },
+    "depends": {
+      "acl": [
+        "luci-mod-status-logs"
+      ]
+    }
+  },
+  "admin/status/logs/dmesg": {
+    "title": "Kernel Log",
+    "order": 2,
+    "action": {
+      "type": "view",
+      "path": "log-highlight/dmesg-v090"
+    },
+    "depends": {
+      "acl": [
+        "luci-mod-status-logs"
+      ]
+    }
+  },
+  "admin/status/logs/highlight": {
+    "title": "Log Highlight",
+    "order": 3,
+    "action": {
+      "type": "view",
+      "path": "log-highlight/settings-v090"
+    },
+    "depends": {
+      "acl": [
+        "luci-app-log-highlight"
+      ]
+    }
+  }
+}

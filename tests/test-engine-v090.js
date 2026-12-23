@@ -1,0 +1,27 @@
+const assert=require('node:assert/strict'),fs=require('fs'),path=require('path');
+const base=path.join(__dirname,'../luci-app-log-highlight/htdocs/luci-static/resources/log-highlight');
+const L={Class:{extend:x=>x}},load=f=>new Function('L',fs.readFileSync(path.join(base,f),'utf8'))(L);
+const engine=load('engine-v090.js'),model=engine.defaults();
+const config={validNoise:s=>typeof s==='string'&&s.length<=4096&&s.split('\n').length<=50&&s.split('\n').every(v=>v.length<=128)};
+const extras=new Function('L','engine','config',fs.readFileSync(path.join(base,'extras-v090.js'),'utf8'))(L,engine,config);
+const rows=[
+'kern.info: INFRA_PORT_BLOCK: SRC=192.0.2.1','daemon.err: INFRA_PORT_BLOCK: error','daemon.warn: warning','daemon.debug: diagnostic','daemon.info: dnsmasq-dhcp[1]: DHCPREQUEST(br-lan) 192.0.2.7','daemon.info: dnsmasq-dhcp[1]: DHCPACK(br-lan)','daemon.info: dnsmasq-dhcp[1]: DHCPNAK(br-lan)','authpriv.info: dropbear: Connection reset by peer','authpriv.info: luci: accepted login on /','authpriv.notice: dropbear: Password auth succeeded','authpriv.notice: dropbear: Child connection from','daemon.notice: hostapd: AP-STA-CONNECTED','daemon.notice: hostapd: AP-STA-DISCONNECTED','daemon.notice: openvpn: VERIFY OK',...engine.levels.map(l=>'daemon.'+l+': test')].map(engine.fromText);
+assert.deepEqual(rows.slice(0,14).map(row=>engine.styleOf(row,model.flags,[],model.colors)),['coral','err','warn','debug','sky','green','amber','amber','green','green','violet','green','amber','green']);
+model.colors.blocked='purple';model.colors.err='#123456';model.colors.dhcp_request='off';model.colors.ipv4='off';
+assert.equal(engine.styleOf(rows[0],model.flags,[],model.colors),'purple');
+assert.equal(engine.styleOf(rows[1],model.flags,[],model.colors),'#123456');
+assert.equal(engine.styleOf(rows[4],model.flags,[],model.colors),'');
+assert.equal(engine.styleOf(rows[1],model.flags,[{keyword:'INFRA_PORT_BLOCK',color:'green'}],model.colors),'green');
+assert.equal(engine.builtinColor(model.colors,'ipv4','ipv4'),'');
+assert.equal(extras.advancedFilter(rows,{hideBlocks:true}).filter(x=>x.text.includes('INFRA_PORT_BLOCK')).length,1);
+assert.equal(extras.advancedFilter(rows,{noise:'INFRA_PORT_BLOCK',hideDebug:true}).some(r=>r.severity==='debug'),false);
+assert.equal(extras.advancedFilter(rows,{include:'DHCPREQUEST\nDHCPACK'}).length,2);
+assert.equal(extras.advancedFilter(rows,{include:'DHCPREQUEST\nDHCPACK',all:true}).length,0);
+assert.equal(extras.advancedFilter(rows,{include:'DNSMASQ\nDHCPACK',ignoreCase:true,all:true}).length,1);
+assert.equal(extras.advancedFilter(rows,{exclude:'INFRA_PORT_BLOCK'}).some(r=>r.text.includes('INFRA_PORT_BLOCK')),false);
+model.noise='dnsmasq\nINFRA_PORT_BLOCK';model.rules=[{id:'one',enabled:true,keyword:'dnsmasq',color:'green'}];
+assert.deepEqual(extras.parseBackup(extras.backup(model),model.rules),model);
+const v1={format:'luci-app-log-highlight',version:1,flags:model.flags,rules:[{enabled:true,keyword:'dnsmasq',color:'green'}]};
+assert.deepEqual(extras.parseBackup(JSON.stringify(v1),model.rules),{...engine.defaults(),rules:model.rules});
+const broken=JSON.parse(extras.backup(model));broken.colors.err='red;display:none';assert.throws(()=>extras.parseBackup(JSON.stringify(broken),[]));
+console.log('PASS: 0.9.0 default color compatibility, built-ins and priority, advanced filters, protected errors, backup v1/v2');

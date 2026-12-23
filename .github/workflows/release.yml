@@ -1,0 +1,38 @@
+name: Build Log Highlight
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v0.9.0-rc.1']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test JavaScript and installer
+        run: |
+          python3 generate-installer.py
+          sh -n install-log-highlight.sh
+          for test in tests/*.js; do node "$test"; done
+          python3 tests/test-installer.py
+      - name: Fetch pinned ImageBuilders
+        run: |
+          for version in 25.12.6 24.10.4; do
+            curl --fail --retry 3 -L "https://downloads.openwrt.org/releases/$version/targets/rockchip/armv8/openwrt-imagebuilder-$version-rockchip-armv8.Linux-x86_64.tar.zst" -o "$version.zst"
+          done
+          echo "cfee81dcfd592a4c28941c2aabf098ccb84d0bd4d2c2eae779bd6e210ae9ddfe  25.12.6.zst" | sha256sum -c -
+          echo "16c6157666e62508eebd911cf3346c18542817692d21d37017ef5625e2ccf861  24.10.4.zst" | sha256sum -c -
+          for file in *.zst; do tar --zstd -xf "$file"; done
+      - name: Package and test
+        run: |
+          bash build.sh openwrt-imagebuilder-25* apk
+          bash build.sh openwrt-imagebuilder-24* ipk
+          bash tests/packages.sh openwrt-imagebuilder-25* openwrt-imagebuilder-24*
+          cp install-log-highlight.sh dist/install-log-highlight-0.9.0-rc.1.sh
+          cd dist
+          sha256sum *.apk *.ipk *.sh > SHA256SUMS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: luci-app-log-highlight-0.9.0-rc.1
+          path: dist/
