@@ -1,0 +1,4 @@
+1.1.0-beta.2
+aade7b3d4c565192bb194c909e4680caeb101786a9337751287be0e1d240e905  install-log-highlight-1.1.0-beta.2.sh
+c01f892ffed499f932fd3a8fba18a10237c4ca4ea8e967439010021090433cec  luci-app-log-highlight-1.1.0_beta2-r1.apk
+aa3925d0ebbfe39380be746e8aec7034f912847371b17e03921827875b50dc08  luci-app-log-highlight_1.1.0_beta2-r1_all.ipk
