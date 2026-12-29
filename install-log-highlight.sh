@@ -1,16 +1,17 @@
 #!/bin/sh
-# luci-app-log-highlight 1.0.0, standalone installer
+# luci-app-log-highlight 1.1.0-beta.2, standalone installer
 set -eu
 STATE=/usr/share/log-highlight-beta
 MARK="$STATE/standalone"
 CONFIG=/etc/config/log-highlight
-FILES='/www/luci-static/resources/log-highlight/config-v100.js
-/www/luci-static/resources/log-highlight/engine-v100.js
-/www/luci-static/resources/log-highlight/extras-v100.js
-/www/luci-static/resources/log-highlight/viewer-v100.js
-/www/luci-static/resources/view/log-highlight/dmesg-v100.js
-/www/luci-static/resources/view/log-highlight/settings-v100.js
-/www/luci-static/resources/view/log-highlight/syslog-v100.js
+FILES='/www/luci-static/resources/log-highlight/config-v110b2.js
+/www/luci-static/resources/log-highlight/engine-v110b2.js
+/www/luci-static/resources/log-highlight/extras-v110b2.js
+/www/luci-static/resources/log-highlight/viewer-v110b2.js
+/www/luci-static/resources/view/log-highlight/dmesg-v110b2.js
+/www/luci-static/resources/view/log-highlight/settings-v110b2.js
+/www/luci-static/resources/view/log-highlight/syslog-v110b2.js
+/usr/libexec/rpcd/log-highlight
 /usr/share/luci/menu.d/zz-luci-app-log-highlight.json
 /usr/share/rpcd/acl.d/luci-app-log-highlight.json'
 LEGACY='/www/luci-static/resources/log-highlight/config-v041.js
@@ -43,7 +44,21 @@ LEGACY='/www/luci-static/resources/log-highlight/config-v041.js
 /www/luci-static/resources/log-highlight/viewer-v090.js
 /www/luci-static/resources/view/log-highlight/settings-v090.js
 /www/luci-static/resources/view/log-highlight/syslog-v090.js
-/www/luci-static/resources/view/log-highlight/dmesg-v090.js'
+/www/luci-static/resources/view/log-highlight/dmesg-v090.js
+/www/luci-static/resources/log-highlight/config-v100.js
+/www/luci-static/resources/log-highlight/engine-v100.js
+/www/luci-static/resources/log-highlight/extras-v100.js
+/www/luci-static/resources/log-highlight/viewer-v100.js
+/www/luci-static/resources/view/log-highlight/dmesg-v100.js
+/www/luci-static/resources/view/log-highlight/settings-v100.js
+/www/luci-static/resources/view/log-highlight/syslog-v100.js
+/www/luci-static/resources/log-highlight/config-v110b1.js
+/www/luci-static/resources/log-highlight/engine-v110b1.js
+/www/luci-static/resources/log-highlight/extras-v110b1.js
+/www/luci-static/resources/log-highlight/viewer-v110b1.js
+/www/luci-static/resources/view/log-highlight/dmesg-v110b1.js
+/www/luci-static/resources/view/log-highlight/settings-v110b1.js
+/www/luci-static/resources/view/log-highlight/syslog-v110b1.js'
 fail() { printf '%s\n' "$*" >&2; exit 1; }
 [ "$(id -u)" = 0 ] || fail "Run as root."
 installed_pkg() {
@@ -55,6 +70,7 @@ installed_pkg && fail "Package-managed installation detected; uninstall it with 
 refresh() {
     # Dispatcher hashes menu definitions; rpcd reloads its ACL after restart.
     rm -f /tmp/luci-indexcache* /tmp/luci-modulecache* 2>/dev/null || true
+    if [ "${LH_UPDATE:-0}" = 1 ]; then (sleep 3; /etc/init.d/rpcd restart) </dev/null >/dev/null 2>&1 & return; fi
     if [ -x /etc/init.d/rpcd ]; then /etc/init.d/rpcd restart || printf '%s\n' "RPC restart failed; restart rpcd manually."; fi
 }
 case "${1:-}" in
@@ -105,10 +121,10 @@ write_stage() {
     mkdir -p "$(dirname "$f")"
     cat > "$f"
 }
-write_stage '/www/luci-static/resources/log-highlight/config-v100.js' <<'LH_FILE_0'
+write_stage '/www/luci-static/resources/log-highlight/config-v110b2.js' <<'LH_FILE_0'
 'use strict';
 'require rpc';
-'require log-highlight.engine-v100 as engine';
+'require log-highlight.engine-v110b2 as engine';
 
 const NAME='log-highlight';
 const get=rpc.declare({object:'uci',method:'get',params:['config'],expect:{values:{}},reject:true});
@@ -194,7 +210,7 @@ async function save(original,draft) {
 async function resolvePending(keep) { if(keep)await commit(NAME);else await revert(NAME);return load(); }
 return L.Class.extend({validNoise,model,active,different,read,load,save,resolvePending});
 LH_FILE_0
-write_stage '/www/luci-static/resources/log-highlight/engine-v100.js' <<'LH_FILE_1'
+write_stage '/www/luci-static/resources/log-highlight/engine-v110b2.js' <<'LH_FILE_1'
 'use strict';
 
 const levels = ['emerg','alert','crit','err','warn','notice','info','debug'];
@@ -383,10 +399,10 @@ function filter(entries, f) {
 
 return L.Class.extend({ builtinDefaults,colorDefaults,validBuiltin,builtinColor,builtinPair, levels, facilities, ruleColors, palette, validColor, colorPair, paletteCSS, readSettings, defaults, counts, fromText, kernelLines, valid4, valid6, tokens, styleOf, filter });
 LH_FILE_1
-write_stage '/www/luci-static/resources/log-highlight/extras-v100.js' <<'LH_FILE_2'
+write_stage '/www/luci-static/resources/log-highlight/extras-v110b2.js' <<'LH_FILE_2'
 'use strict';
-'require log-highlight.engine-v100 as engine';
-'require log-highlight.config-v100 as config';
+'require log-highlight.engine-v110b2 as engine';
+'require log-highlight.config-v110b2 as config';
 
 function quickFilter(rows,key) {
     switch(key) {
@@ -472,16 +488,16 @@ function scrollStart(node){
 }
 return L.Class.extend({advancedFilter,scrollStart,quickFilter,plainText,fileStamp,download,copyText,backup,parseBackup,moveRule});
 LH_FILE_2
-write_stage '/www/luci-static/resources/log-highlight/viewer-v100.js' <<'LH_FILE_3'
+write_stage '/www/luci-static/resources/log-highlight/viewer-v110b2.js' <<'LH_FILE_3'
 'use strict';
 'require view';
 'require fs';
 'require rpc';
 'require poll';
 'require uci';
-'require log-highlight.engine-v100 as engine';
-'require log-highlight.config-v100 as settings';
-'require log-highlight.extras-v100 as extras';
+'require log-highlight.engine-v110b2 as engine';
+'require log-highlight.config-v110b2 as settings';
+'require log-highlight.extras-v110b2 as extras';
 
 // Read the actual background after LuCI attaches the view, including nested theme panels.
 function syncTheme(box,counters) {
@@ -693,7 +709,7 @@ return L.Class.extend({
                     const matched=rules.length?visibleRows.filter(r=>rules.some(rule=>r.text.includes(rule.keyword))).length:0;
                     configStatus.textContent=configError
                         ? tr('Unable to read highlight configuration; last available settings used: ','Не удалось прочитать настройки подсветки; используются последние доступные настройки: ')+configError
-                        : tr('Active rules: ','Активных правил: ')+(enabled?rules.length:0)+tr(' · Matched rows: ',' · Совпавших строк: ')+matched+' · 1.0.0';
+                        : tr('Active rules: ','Активных правил: ')+(enabled?rules.length:0)+tr(' · Matched rows: ',' · Совпавших строк: ')+matched+' · 1.1.0-beta.2';
                     counters.hidden=!flags.counters;
                     const signature=JSON.stringify([enabled,flags,rules,opts.colors,visibleRows.map(r=>[r.text,r.severity])]);
                     status.textContent=failure?tr('Unable to load log: ','Не удалось загрузить журнал: ')+failure:'';
@@ -804,17 +820,18 @@ return L.Class.extend({
     }
 });
 LH_FILE_3
-write_stage '/www/luci-static/resources/view/log-highlight/dmesg-v100.js' <<'LH_FILE_4'
+write_stage '/www/luci-static/resources/view/log-highlight/dmesg-v110b2.js' <<'LH_FILE_4'
 'use strict';
-'require log-highlight.viewer-v100 as viewer';
+'require log-highlight.viewer-v110b2 as viewer';
 return viewer.make(true);
 LH_FILE_4
-write_stage '/www/luci-static/resources/view/log-highlight/settings-v100.js' <<'LH_FILE_5'
+write_stage '/www/luci-static/resources/view/log-highlight/settings-v110b2.js' <<'LH_FILE_5'
 'use strict';
 'require view';
-'require log-highlight.engine-v100 as engine';
-'require log-highlight.config-v100 as config';
-'require log-highlight.extras-v100 as extras';
+'require rpc';
+'require log-highlight.engine-v110b2 as engine';
+'require log-highlight.config-v110b2 as config';
+'require log-highlight.extras-v110b2 as extras';
 
 const tr=(en,ru)=>/^ru\b/i.test(document.documentElement.lang||L.env.lang||'')?ru:en;
 const labels={
@@ -851,6 +868,68 @@ const builtins=[
     ['ipv4','IPv4','IPv4','192.0.2.1'],['ipv6','IPv6','IPv6','2001:db8::1'],['mac','MAC','MAC','02:00:00:00:00:01']
 ];
 const copy=x=>JSON.parse(JSON.stringify(x));
+function updates(blocked,lock){
+    const api=(method,params)=>rpc.declare({object:'log-highlight',method,params,reject:true});
+    const check=api('check',['channel']),install=api('install',['channel','version']);
+    const info=E('span',{role:'status',style:'overflow-wrap:anywhere'});
+    const channels=['stable','beta'];
+    let selected='beta',target=null,working=false;
+    try{if(localStorage.getItem('lh.channel')==='stable')selected='stable';}catch(e){}
+    const choices=channels.map((key,i)=>btn(i?tr('Beta','Бета'):tr('Stable','Стабильный'),'cbi-button-neutral',()=>{
+        selected=key;target=null;info.textContent='';
+        try{localStorage.setItem('lh.channel',selected);}catch(e){}
+        paint();
+    }));
+    const refresh=btn(tr('Check GitHub','Проверить на GitHub'),'cbi-button-neutral',()=>execute(false));
+    const apply=btn(tr('Install','Установить'),'cbi-button-apply',()=>execute(true));
+    function paint(){
+        choices.forEach((b,i)=>{
+            const on=channels[i]===selected;
+            b.setAttribute('aria-pressed',String(on));
+            b.style.boxShadow=on?'inset 0 0 0 2px currentColor':'';
+            b.disabled=working;
+        });
+        refresh.disabled=working;apply.disabled=working||!target;
+    }
+    async function execute(write){
+        if(working)return;
+        if(write){
+            if(!target)return;
+            if(blocked()){info.textContent=tr('Save your changes first.','Сначала сохраните изменения.');return;}
+            if(!window.confirm(tr('Install ','Установить ')+target+'? '+tr('rpcd will restart. Sign in again.','Будет перезапущен rpcd. Войдите в LuCI заново.')))return;
+            lock(true);
+        }
+        const wanted=target;
+        target=null;working=true;paint();
+        info.textContent=write?tr('Installing…','Установка…'):tr('Checking…','Проверка…');
+        let done=false;
+        try{
+            const r=write?await install(selected,wanted):await check(selected);
+            if(r.error){
+                const errors={
+                    checksum:tr('SHA-256 mismatch','Не совпала SHA-256'),
+                    download:tr('GitHub download failed','Ошибка загрузки с GitHub'),
+                    changed:tr('Check again','Проверьте версию повторно'),
+                    busy:tr('Update in progress','Уже идёт установка'),
+                    mode:tr('Unknown installation type','Неизвестный способ установки'),
+                    index:tr('Invalid channel data','Ошибка данных канала'),
+                    install:tr('Installation failed','Не удалось подтвердить установку')
+                };
+                info.textContent=errors[r.error]||r.error;
+            }else if(write&&r.status==='installed'){
+                done=true;
+                info.textContent=tr('Installed ','Установлено ')+wanted+tr('. Sign in again in 5 seconds.','. Через 5 секунд войдите в LuCI заново.');
+            }else if(!write&&r.version){
+                if(r.status==='new')target=r.version;
+                info.textContent=r.kind.toUpperCase()+' · '+r.version+' · '+(target?tr('Update available','Доступно обновление'):r.status==='same'?tr('Up to date','Уже установлена'):tr('Installed version is newer','Установленная версия новее'));
+            }else throw Error();
+        }catch(e){info.textContent=tr('No RPC response. Sign in again and check the version.','Нет ответа RPC. Войдите снова и проверьте версию.');}
+        finally{working=done;if(write&&!done)lock(false);paint();}
+    }
+    paint();
+    return E('div',{'class':'lh-editor-panel lh-update',style:'display:flex;align-items:center;gap:8px;flex-wrap:wrap'},[...choices,refresh,apply,info]);
+}
+
 function btn(label,cls,fn){const b=E('button',{type:'button','class':'cbi-button '+cls},label);b.addEventListener('click',fn);return b;}
 function checkbox(value,fn){const el=E('input',{type:'checkbox'});el.checked=value;el.addEventListener('change',()=>fn(el.checked));return el;}
 function textInput(value){return E('input',{type:'text','class':'cbi-input-text',value});}
@@ -868,11 +947,38 @@ const css=`
 .lh-preview{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.6rem;margin-top:.7rem}
 .lh-preview pre{font:12px/1.5 monospace;padding:.6rem;border-radius:5px;white-space:pre-wrap;overflow-wrap:anywhere;border:1px solid #8885;margin:0}
 .lh-editor-actions{justify-content:flex-end;margin-top:1rem}
-.lh-builtin-row{border-top:1px solid var(--line,#8885);padding:.5rem 0}
-.lh-builtin-row summary{cursor:pointer;display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
-.lh-builtin-row summary:before{content:"▸";margin-right:.25rem}
-.lh-builtin-row[open] summary:before{content:"▾"}
-.lh-color-dot{display:inline-block;width:1em;height:1em;border:1px solid #888;border-radius:4px}
+ .lh-editor .lh-dual{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.lh-editor .lh-dual button,.lh-editor .lh-tabs button,.lh-editor .lh-cats button{display:flex;align-items:center;gap:8px;cursor:pointer;white-space:normal;height:auto;color:inherit;font:inherit;background:var(--s2,transparent);border:1px solid var(--line,#8886);padding:10px 12px;border-radius:7px;min-width:0;text-align:left;overflow-wrap:anywhere}
+.lh-editor .lh-dual button{font-weight:600;min-height:58px;font-size:16px;justify-content:space-between;box-shadow:0 2px 3px #0002}
+.lh-editor .lh-dual small{font-size:12px}
+.lh-editor .lh-dual button[aria-pressed=true]{background:#293218;color:#cef43c;border-color:#94b434;box-shadow:inset 0 3px 7px #0007;transform:translateY(1px)}
+.lh-editor .lh-options,.lh-editor .lh-tabs,.lh-editor .lh-between{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px}
+.lh-editor .lh-options{margin-top:14px}
+.lh-editor .lh-options label{margin:0;padding:2px 0;gap:6px;cursor:pointer}
+.lh-editor .lh-between{justify-content:space-between}
+.lh-editor .lh-between h3{margin:0}
+.lh-editor .lh-tabs{margin:10px 0;gap:3px}
+.lh-editor .lh-tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;padding:8px 11px}
+.lh-editor .lh-tabs button[aria-pressed=true]{border-bottom-color:#a1c431;font-weight:bold}
+.lh-editor .lh-cats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.lh-editor .lh-cats button[aria-pressed=true]{border-color:#97bd24;box-shadow:inset 0 0 0 1px #98b52c;background:#9fbb221a}
+.lh-editor .lh-cats button:hover,.lh-editor .lh-tabs button:hover{background:#8882}
+.lh-editor button:focus-visible{outline:2px solid #93b425;outline-offset:2px}
+.lh-editor .lh-color-dot{flex:none;width:12px;height:12px;border-radius:50%;border:1px solid #8886}
+.lh-editor .lh-builtin-row{border-top:1px solid var(--line,#8885);padding-top:12px;margin-top:12px}
+.lh-editor .lh-builtin-row .lh-swatches{flex:1 1 540px;grid-template-columns:repeat(18,minmax(0,1fr));min-width:0}
+.lh-editor .lh-builtin-row .lh-swatch{min-width:0;padding:0;width:100%;height:28px}
+.lh-editor .lh-builtin-row .lh-preview pre{max-width:100%;min-width:0}
+.lh-editor .lh-builtin-row .lh-preview>div{min-width:0}
+.lh-editor .lh-builtin-row .lh-color-row{min-width:0}
+.lh-editor .lh-builtin-row input[type=color]{width:48px;height:34px;padding:2px}
+@media(max-width:900px){.lh-editor .lh-cats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:680px){
+.lh-editor .lh-dual button{font-size:14px;flex-direction:column;justify-content:center;text-align:center;padding:9px 5px}
+.lh-editor .lh-builtin-row .lh-swatches{grid-template-columns:repeat(9,minmax(0,1fr))}
+.lh-editor .lh-cats button,.lh-editor .lh-tabs button{font-size:12px;padding:8px 6px}
+.lh-editor .lh-editor-actions button{white-space:normal;height:auto;max-width:100%}
+}
 .lh-noise-input{width:100%;box-sizing:border-box;min-height:6rem}
 .lh-editor-message{white-space:pre-wrap}
 .lh-rule-controls{display:flex;flex-wrap:wrap;gap:.35rem;align-items:center;margin:.45rem 0}
@@ -890,7 +996,7 @@ return view.extend({
     handleSaveApply:null,handleSave:null,handleReset:null,
     async load(){try{return await config.load();}catch(e){return {error:String(e.message||e)};}},
     render(initial){
-        if(initial.error)return E('div',{},[E('h2',{},'Log Highlight 1.0.0'),E('p',{},tr('Cannot read configuration: ','Не удалось прочитать конфигурацию: ')+initial.error)]);
+        if(initial.error)return E('div',{},[E('h2',{},'Log Highlight 1.1.0-beta.2'),E('p',{},tr('Cannot read configuration: ','Не удалось прочитать конфигурацию: ')+initial.error)]);
         let original=copy(initial.state),draft=copy(original),pending=initial.pending,busy=false;
         const root=E('div',{'class':'lh-editor'});
         const flagsPanel=E('div',{'class':'lh-editor-panel'});
@@ -937,11 +1043,35 @@ return view.extend({
             try{await action();}catch(e){message.textContent=tr('Operation failed: ','Ошибка: ')+String(e.message||e);}
             finally{busy=false;sync();}
         }
+        let group=1,selected='blocked';
+        const groups=[
+            ['Levels','Уровни',engine.levels],
+            ['Network','Сеть',['blocked','dhcp_success','dhcp_request','dhcp_nak']],
+            ['Login and SSH','Вход и SSH',['ssh_reset','login','ssh_success','ssh_connection']],
+            ['Wi-Fi and VPN','Wi-Fi и VPN',['wifi_disconnect','wifi_connect','vpn_verify']],
+            ['Addresses','Адреса',['ipv4','mac']]
+        ];
         function renderFlags(){
-            flagsPanel.replaceChildren(E('h3',{},tr('Highlighting','Подсветка')));
-            for(const [key,en,ru] of flagLabels)flagsPanel.appendChild(E('label',{'class':'lh-editor-flag'},[
-                checkbox(draft.flags[key],value=>{draft.flags[key]=value;sync();}),tr(en,ru)
-            ]));
+            const dual=E('div',{'class':'lh-dual'}),options=E('div',{'class':'lh-options'});
+            flagsPanel.replaceChildren(dual,options);
+            for(const [key,en,ru] of flagLabels){
+                if(key==='enabled'||key==='counters'){
+                    const state=E('small',{}),b=E('button',{type:'button'},[
+                        E('span',{},key==='enabled'?tr('Highlighting','Подсветка'):tr(en,ru)),state]);
+                    function paintFlag(){b.setAttribute('aria-pressed',String(draft.flags[key]));state.textContent=draft.flags[key]?tr('On','Включено'):tr('Off','Выключено');}
+                    b.addEventListener('click',()=>{draft.flags[key]=!draft.flags[key];paintFlag();sync();});
+                    dual.appendChild(b);paintFlag();continue;
+                }
+                if(key==='ipv6')continue;
+                if(key==='ipv4'){
+                    const mixed=draft.flags.ipv4!==draft.flags.ipv6;
+                    const x=checkbox(draft.flags.ipv4&&draft.flags.ipv6,v=>{draft.flags.ipv4=draft.flags.ipv6=v;note.textContent='';sync();});
+                    x.indeterminate=mixed;
+                    const note=E('small',{},mixed?tr('Mixed','Раздельно'):'');
+                    options.appendChild(E('label',{'class':'lh-editor-flag'},[x,tr('IP addresses (IPv4 and IPv6)','IP-адреса (IPv4 и IPv6)'),note]));continue;
+                }
+                options.appendChild(E('label',{'class':'lh-editor-flag'},[checkbox(draft.flags[key],value=>{draft.flags[key]=value;sync();}),tr(en,ru)]));
+            }
         }
         function renderNoise(){
             const area=E('textarea',{'class':'lh-noise-input cbi-input-textarea',rows:5,maxlength:4096});area.value=draft.noise;
@@ -952,11 +1082,32 @@ return view.extend({
                 E('p',{},tr('One literal phrase per line. Applied only when the journal’s “Use saved exclusions” is checked. Errors and critical events remain visible.','Одна фраза на строку. Применяется только при включении «Скрыть настроенный шум» в журнале. Ошибки и критические события сохраняются.')),area,hint);
         }
         function renderBuiltins(){
-            builtinPanel.replaceChildren(E('h3',{},tr('Built-in colors','Встроенные цвета')),
-                E('p',{},tr('Defaults preserve the previous appearance; theme defaults in previews are approximate. Custom rules still win. Without color leaves this event uncolored (addresses inherit the line color).','По умолчанию сохраняется прежний вид; стандартные оттенки в предпросмотре приблизительны. Пользовательские правила важнее. «Без цвета» оставляет событие без подсветки (адреса наследуют цвет строки).')),
-                btn(tr('Reset built-in colors','Сбросить встроенные цвета'),'cbi-button-neutral',()=>{draft.colors=engine.colorDefaults();renderBuiltins();sync();}));
-            for(const [key,en,ru,sample] of builtins){
-                const dot=E('span',{'class':'lh-color-dot'}),name=E('span',{'class':'cbi-section-descr'});
+            const tabs=E('div',{'class':'lh-tabs'}),cats=E('div',{'class':'lh-cats'});
+            function go(g,key){
+                if(!engine.validBuiltin(draft.colors[selected])){code.focus();return;}
+                group=g;selected=key;renderBuiltins();sync();
+            }
+            groups.forEach(([en,ru,keys],g)=>{
+                const b=btn(tr(en,ru)+' · '+keys.length,'',()=>go(g,keys[0]));
+                b.setAttribute('aria-pressed',String(g===group));tabs.appendChild(b);
+            });
+            const items=builtins.map(x=>x[0]==='ipv4'?['ipv4','IP addresses','IP-адреса','192.0.2.1    2001:db8::1']:x);
+            const dots={};
+            for(const k of groups[group][2]){
+                const [,en,ru]=items.find(x=>x[0]===k);
+                const dot=dots[k]=E('span',{'class':'lh-color-dot'});
+                dot.style.background=engine.builtinPair(k,draft.colors[k])[1];
+                const b=E('button',{type:'button','aria-pressed':String(k===selected)},[dot,E('span',{},tr(en,ru))]);
+                b.addEventListener('click',()=>go(group,k));cats.appendChild(b);
+            }
+            const [key,en,ru,sample]=items.find(x=>x[0]===selected);
+            const editor=E('div',{'class':'lh-builtin-row'});
+            builtinPanel.replaceChildren(E('div',{'class':'lh-between'},[E('h3',{},tr('Built-in colors','Встроенные цвета')),
+                btn(tr('Reset colors','Сбросить цвета'),'cbi-button-neutral',()=>{draft.colors=engine.colorDefaults();renderBuiltins();sync();})]),tabs,cats,editor);
+            const dot=dots[key],name=E('span',{'class':'cbi-section-descr'});
+            const split=key==='ipv4'&&draft.colors.ipv4!==draft.colors.ipv6;
+            const hint=E('p',{'class':'cbi-section-descr'});
+            if(split)hint.textContent=tr('Different IP colors. Choosing a color updates both when saved.','Цвета различаются. Выбранный цвет применится к обоим протоколам после сохранения.')+' IPv4: '+draft.colors.ipv4+' · IPv6: '+draft.colors.ipv6;
                 const code=textInput(draft.colors[key]);code.setAttribute('aria-label',tr('Color code','Код цвета')+' '+tr(en,ru));code.style.maxWidth='10rem';
                 const picker=E('input',{type:'color',value:engine.builtinPair(key,draft.colors[key])[1],title:tr('Custom color','Свой цвет')});
                 const dark=E('pre',{style:'background:#17191d'},sample),light=E('pre',{style:'background:#fff'},sample);
@@ -968,19 +1119,23 @@ return view.extend({
                     if(engine.validBuiltin(v))picker.value=pair[1];
                     for(const k of engine.ruleColors)buttons[k].setAttribute('aria-pressed',String(v===k));
                 }
-                function choose(v){draft.colors[key]=v;code.value=v;paint();sync();}
+                function choose(v){
+                    draft.colors[key]=v;
+                    if(key==='ipv4'&&engine.validBuiltin(v)){draft.colors.ipv6=v;hint.textContent='';}
+                    code.value=v;paint();sync();
+                }
                 for(const k of engine.ruleColors){
                     const b=E('button',{type:'button','class':'lh-swatch',title:tr(...labels[k]),'aria-label':tr(...labels[k]),'aria-pressed':'false'});
                     b.style.background=engine.palette[k][1];b.addEventListener('click',()=>choose(k));buttons[k]=b;swatches.appendChild(b);
                 }
-                code.addEventListener('input',()=>{draft.colors[key]=code.value;paint();sync();});
+                code.addEventListener('input',()=>choose(code.value));
                 picker.addEventListener('input',()=>choose(picker.value));picker.addEventListener('change',()=>choose(picker.value));
-                builtinPanel.appendChild(E('details',{'class':'lh-builtin-row'},[
-                    E('summary',{},[dot,E('strong',{},tr(en,ru)),name]),
-                    swatches,E('div',{'class':'lh-color-row'},[btn(tr('Default','По умолчанию'),'cbi-button-neutral',()=>choose('default')),btn(tr('No color','Без цвета'),'cbi-button-neutral',()=>choose('off')),picker,code]),
-                    E('div',{'class':'lh-preview'},[E('div',{},[tr('Dark theme','Тёмная тема'),dark]),E('div',{},[tr('Light theme','Светлая тема'),light])])
-                ]));paint();
-            }
+            editor.replaceChildren(E('div',{'class':'lh-between'},[
+                E('div',{'class':'lh-color-row'},[E('strong',{},tr(en,ru)),name]),
+                E('div',{'class':'lh-color-row'},[btn(tr('Default','По умолчанию'),'cbi-button-neutral',()=>choose('default')),btn(tr('No color','Без цвета'),'cbi-button-neutral',()=>choose('off'))])]),
+                hint,E('div',{'class':'lh-color-row'},[swatches,picker,code]),
+                E('div',{'class':'lh-preview'},[E('div',{},[dark]),E('div',{},[light])]));
+            paint();
         }
         function renderRules(){
             list.replaceChildren();
@@ -1039,16 +1194,17 @@ return view.extend({
         rulesPanel.appendChild(E('h3',{},tr('Custom rules','Пользовательские правила')));
         rulesPanel.appendChild(E('p',{},tr('First match wins; case-sensitive. Add or delete locally, then save.','Первое совпадение имеет высший приоритет. Учитывается регистр. Добавление и удаление выполняются локально до сохранения.')));
         rulesPanel.appendChild(list);rulesPanel.appendChild(add);
-        root.appendChild(E('style',{},css));root.appendChild(E('h2',{},'Log Highlight 1.0.0'));
+        root.appendChild(E('style',{},css));root.appendChild(E('h2',{},'Log Highlight 1.1.0-beta.2'));
+        root.appendChild(updates(()=>busy||pending||config.different(original,draft),v=>{busy=v;sync();}));
         root.appendChild(pendingPanel);root.appendChild(flagsPanel);root.appendChild(builtinPanel);root.appendChild(noisePanel);root.appendChild(rulesPanel);
         root.appendChild(E('div',{'class':'lh-editor-actions'},[exportBtn,importBtn,importFile,stateLabel,reset,save]));root.appendChild(message);
         redraw();return root;
     }
 });
 LH_FILE_5
-write_stage '/www/luci-static/resources/view/log-highlight/syslog-v100.js' <<'LH_FILE_6'
+write_stage '/www/luci-static/resources/view/log-highlight/syslog-v110b2.js' <<'LH_FILE_6'
 'use strict';
-'require log-highlight.viewer-v100 as viewer';
+'require log-highlight.viewer-v110b2 as viewer';
 return viewer.make(false);
 LH_FILE_6
 write_stage '/etc/config/log-highlight' <<'LH_FILE_7'
@@ -1064,14 +1220,88 @@ config highlight 'main'
 	option events '1'
 	option counters '1'
 LH_FILE_7
-write_stage '/usr/share/luci/menu.d/zz-luci-app-log-highlight.json' <<'LH_FILE_8'
+write_stage '/usr/libexec/rpcd/log-highlight' <<'LH_FILE_8'
+#!/bin/sh
+current=1.1.0-beta.2
+repo=Yrasoff/luci-app-log-highlight
+pkg=luci-app-log-highlight
+fail() { printf '{"error":"%s"}\n' "$1"; exit 0; }
+fetch() {
+    (ulimit -f "$3" && wget -T 8 -q -O "$2" "$1") >/dev/null 2>&1 || fail download
+    [ -s "$2" ] || fail download
+}
+main() {
+    case "$1:$2" in
+        list:) echo '{"check":{"channel":"String"},"install":{"channel":"String","version":"String"}}'; exit 0 ;;
+        call:check|call:install) ;;
+        *) exit 1 ;;
+    esac
+    input=$(cat)
+    channel=$(jsonfilter -s "$input" -e '@.channel')
+    case "$channel" in stable|beta) ;; *) fail channel ;; esac
+    if apk info -e "$pkg" >/dev/null 2>&1; then kind=apk
+    elif opkg status "$pkg" 2>/dev/null | grep -q '^Status: .* installed'; then kind=ipk
+    elif [ -f /usr/share/log-highlight-beta/standalone ]; then kind=sh
+    else fail mode; fi
+    umask 077
+    dir=$(mktemp -d /tmp/log-highlight-update.XXXXXX) || fail storage
+    locked=0
+    trap 'rm -rf "$dir"; if [ "$locked" = 1 ]; then rmdir /tmp/log-highlight-update.lock; fi' EXIT
+    trap 'exit 1' INT TERM HUP
+    if [ "$2" = install ]; then
+        mkdir /tmp/log-highlight-update.lock 2>/dev/null || fail busy
+        locked=1
+    fi
+    fetch "https://raw.githubusercontent.com/$repo/channels/$channel.txt" "$dir/index" 16
+    version=$(head -n 1 "$dir/index")
+    case "$channel" in
+        stable) pattern='^[0-9]+\.[0-9]+\.[0-9]+$' ;;
+        beta) pattern='^[0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+$' ;;
+    esac
+    echo "$version" | grep -Eq "$pattern" || fail index
+    pv=$(echo "$version" | sed 's/-beta\./_beta/')-r1
+    case "$kind" in
+        apk) asset="$pkg-$pv.apk" ;;
+        ipk) asset="$pkg"_"$pv"_all.ipk ;;
+        sh) asset="install-log-highlight-$version.sh" ;;
+    esac
+    hash=$(awk -v file="$asset" '$2==file {print $1}' "$dir/index")
+    [ "$(printf %s "$hash" | wc -c)" -eq 64 ] || fail index
+    case "$hash" in *[!0-9a-f]*) fail index ;; esac
+    status=$(awk -v a="$version" -v b="$current" 'BEGIN{
+        split(a,x,/[.-]/);split(b,y,/[.-]/)
+        for(i=1;i<=3;i++)if(x[i]+0!=y[i]+0){print (x[i]+0>y[i]+0?"new":"older");exit}
+        if(x[4]!=y[4])print (x[4]==""?"new":"older")
+        else print (x[5]+0==y[5]+0?"same":(x[5]+0>y[5]+0?"new":"older"))
+    }')
+    if [ "$2" = check ]; then
+        printf '{"version":"%s","current":"%s","kind":"%s","status":"%s"}\n' "$version" "$current" "$kind" "$status"
+        exit 0
+    fi
+    [ "$status" = new ] && [ "$(jsonfilter -s "$input" -e '@.version')" = "$version" ] || fail changed
+    file="$dir/$asset"
+    fetch "https://github.com/$repo/releases/download/v$version/$asset" "$file" 4096
+    actual=$(sha256sum "$file" | cut -d' ' -f1)
+    [ "$actual" = "$hash" ] || fail checksum
+    umask 022
+    case "$kind" in
+        apk) apk --no-network add --allow-untrusted "$file" ;;
+        ipk) opkg install "$file" ;;
+        sh) LH_UPDATE=1 sh "$file" ;;
+    esac >"$dir/result" 2>&1 || fail install
+    grep -Fxq "current=$version" /usr/libexec/rpcd/log-highlight || fail install
+    echo '{"status":"installed"}'
+}
+main "$@"
+LH_FILE_8
+write_stage '/usr/share/luci/menu.d/zz-luci-app-log-highlight.json' <<'LH_FILE_9'
 {
   "admin/status/logs/syslog": {
     "title": "System Log",
     "order": 1,
     "action": {
       "type": "view",
-      "path": "log-highlight/syslog-v100"
+      "path": "log-highlight/syslog-v110b2"
     },
     "depends": {
       "acl": [
@@ -1084,7 +1314,7 @@ write_stage '/usr/share/luci/menu.d/zz-luci-app-log-highlight.json' <<'LH_FILE_8
     "order": 2,
     "action": {
       "type": "view",
-      "path": "log-highlight/dmesg-v100"
+      "path": "log-highlight/dmesg-v110b2"
     },
     "depends": {
       "acl": [
@@ -1097,7 +1327,7 @@ write_stage '/usr/share/luci/menu.d/zz-luci-app-log-highlight.json' <<'LH_FILE_8
     "order": 3,
     "action": {
       "type": "view",
-      "path": "log-highlight/settings-v100"
+      "path": "log-highlight/settings-v110b2"
     },
     "depends": {
       "acl": [
@@ -1106,8 +1336,8 @@ write_stage '/usr/share/luci/menu.d/zz-luci-app-log-highlight.json' <<'LH_FILE_8
     }
   }
 }
-LH_FILE_8
-write_stage '/usr/share/rpcd/acl.d/luci-app-log-highlight.json' <<'LH_FILE_9'
+LH_FILE_9
+write_stage '/usr/share/rpcd/acl.d/luci-app-log-highlight.json' <<'LH_FILE_10'
 {
   "luci-app-log-highlight": {
     "description": "Access Log Highlight settings",
@@ -1137,9 +1367,20 @@ write_stage '/usr/share/rpcd/acl.d/luci-app-log-highlight.json' <<'LH_FILE_9'
         ]
       }
     }
+  },
+  "luci-app-log-highlight-update": {
+    "description": "Install verified Log Highlight updates from GitHub",
+    "write": {
+      "ubus": {
+        "log-highlight": [
+          "check",
+          "install"
+        ]
+      }
+    }
   }
 }
-LH_FILE_9
+LH_FILE_10
 
 # Install only our own paths; preserve existing UCI configuration.
 mkdir -p "$STATE"
@@ -1153,16 +1394,16 @@ INSTALLING=1
 for f in $FILES; do
     mkdir -p "$(dirname "$f")"
     cp "$STAGE$f" "$f.lh-new"
-    chmod 644 "$f.lh-new"
+    case "$f" in */libexec/rpcd/log-highlight) chmod 755 "$f.lh-new" ;; *) chmod 644 "$f.lh-new" ;; esac
     mv -f "$f.lh-new" "$f"
 done
 if [ ! -e "$CONFIG" ]; then
     cp "$STAGE$CONFIG" "$CONFIG"
     chmod 644 "$CONFIG"
 fi
-printf '%s\n' '1.0.0' > "$MARK"
+printf '%s\n' '1.1.0-beta.2' > "$MARK"
 COMMITTED=1
 if [ "$UPGRADE" = 1 ]; then for f in $LEGACY; do rm -f "$f"; done; fi
 refresh
-echo "Installed Log Highlight 1.0.0."
+echo "Installed Log Highlight 1.1.0-beta.2."
 echo "Sign out of LuCI, sign in again, and press Ctrl+F5."

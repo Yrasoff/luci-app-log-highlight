@@ -1,0 +1,72 @@
+#!/bin/sh
+current=1.1.0-beta.2
+repo=Yrasoff/luci-app-log-highlight
+pkg=luci-app-log-highlight
+fail() { printf '{"error":"%s"}\n' "$1"; exit 0; }
+fetch() {
+    (ulimit -f "$3" && wget -T 8 -q -O "$2" "$1") >/dev/null 2>&1 || fail download
+    [ -s "$2" ] || fail download
+}
+main() {
+    case "$1:$2" in
+        list:) echo '{"check":{"channel":"String"},"install":{"channel":"String","version":"String"}}'; exit 0 ;;
+        call:check|call:install) ;;
+        *) exit 1 ;;
+    esac
+    input=$(cat)
+    channel=$(jsonfilter -s "$input" -e '@.channel')
+    case "$channel" in stable|beta) ;; *) fail channel ;; esac
+    if apk info -e "$pkg" >/dev/null 2>&1; then kind=apk
+    elif opkg status "$pkg" 2>/dev/null | grep -q '^Status: .* installed'; then kind=ipk
+    elif [ -f /usr/share/log-highlight-beta/standalone ]; then kind=sh
+    else fail mode; fi
+    umask 077
+    dir=$(mktemp -d /tmp/log-highlight-update.XXXXXX) || fail storage
+    locked=0
+    trap 'rm -rf "$dir"; if [ "$locked" = 1 ]; then rmdir /tmp/log-highlight-update.lock; fi' EXIT
+    trap 'exit 1' INT TERM HUP
+    if [ "$2" = install ]; then
+        mkdir /tmp/log-highlight-update.lock 2>/dev/null || fail busy
+        locked=1
+    fi
+    fetch "https://raw.githubusercontent.com/$repo/channels/$channel.txt" "$dir/index" 16
+    version=$(head -n 1 "$dir/index")
+    case "$channel" in
+        stable) pattern='^[0-9]+\.[0-9]+\.[0-9]+$' ;;
+        beta) pattern='^[0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+$' ;;
+    esac
+    echo "$version" | grep -Eq "$pattern" || fail index
+    pv=$(echo "$version" | sed 's/-beta\./_beta/')-r1
+    case "$kind" in
+        apk) asset="$pkg-$pv.apk" ;;
+        ipk) asset="$pkg"_"$pv"_all.ipk ;;
+        sh) asset="install-log-highlight-$version.sh" ;;
+    esac
+    hash=$(awk -v file="$asset" '$2==file {print $1}' "$dir/index")
+    [ "$(printf %s "$hash" | wc -c)" -eq 64 ] || fail index
+    case "$hash" in *[!0-9a-f]*) fail index ;; esac
+    status=$(awk -v a="$version" -v b="$current" 'BEGIN{
+        split(a,x,/[.-]/);split(b,y,/[.-]/)
+        for(i=1;i<=3;i++)if(x[i]+0!=y[i]+0){print (x[i]+0>y[i]+0?"new":"older");exit}
+        if(x[4]!=y[4])print (x[4]==""?"new":"older")
+        else print (x[5]+0==y[5]+0?"same":(x[5]+0>y[5]+0?"new":"older"))
+    }')
+    if [ "$2" = check ]; then
+        printf '{"version":"%s","current":"%s","kind":"%s","status":"%s"}\n' "$version" "$current" "$kind" "$status"
+        exit 0
+    fi
+    [ "$status" = new ] && [ "$(jsonfilter -s "$input" -e '@.version')" = "$version" ] || fail changed
+    file="$dir/$asset"
+    fetch "https://github.com/$repo/releases/download/v$version/$asset" "$file" 4096
+    actual=$(sha256sum "$file" | cut -d' ' -f1)
+    [ "$actual" = "$hash" ] || fail checksum
+    umask 022
+    case "$kind" in
+        apk) apk --no-network add --allow-untrusted "$file" ;;
+        ipk) opkg install "$file" ;;
+        sh) LH_UPDATE=1 sh "$file" ;;
+    esac >"$dir/result" 2>&1 || fail install
+    grep -Fxq "current=$version" /usr/libexec/rpcd/log-highlight || fail install
+    echo '{"status":"installed"}'
+}
+main "$@"

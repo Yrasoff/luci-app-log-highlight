@@ -27,5 +27,16 @@
         ]
       }
     }
+  },
+  "luci-app-log-highlight-update": {
+    "description": "Install verified Log Highlight updates from GitHub",
+    "write": {
+      "ubus": {
+        "log-highlight": [
+          "check",
+          "install"
+        ]
+      }
+    }
   }
 }

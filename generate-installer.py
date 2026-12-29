@@ -8,8 +8,10 @@ for p in sorted((src/'root').rglob('*')):
 paths=[x for x in payload if x!='/etc/config/log-highlight']
 legacy=['/www/luci-static/resources/log-highlight/config-v041.js', '/www/luci-static/resources/log-highlight/config-v050.js', '/www/luci-static/resources/log-highlight/config-v070.js', '/www/luci-static/resources/log-highlight/engine-v041.js', '/www/luci-static/resources/log-highlight/engine-v070.js', '/www/luci-static/resources/log-highlight/engine.js', '/www/luci-static/resources/log-highlight/extras-v050.js', '/www/luci-static/resources/log-highlight/extras-v070.js', '/www/luci-static/resources/log-highlight/viewer-v041.js', '/www/luci-static/resources/log-highlight/viewer-v050.js', '/www/luci-static/resources/log-highlight/viewer-v070.js', '/www/luci-static/resources/log-highlight/viewer.js', '/www/luci-static/resources/view/log-highlight/dmesg-v041.js', '/www/luci-static/resources/view/log-highlight/dmesg-v050.js', '/www/luci-static/resources/view/log-highlight/dmesg-v070.js', '/www/luci-static/resources/view/log-highlight/dmesg.js', '/www/luci-static/resources/view/log-highlight/settings-v041.js', '/www/luci-static/resources/view/log-highlight/settings-v050.js', '/www/luci-static/resources/view/log-highlight/settings-v070.js', '/www/luci-static/resources/view/log-highlight/settings.js', '/www/luci-static/resources/view/log-highlight/syslog-v041.js', '/www/luci-static/resources/view/log-highlight/syslog-v050.js', '/www/luci-static/resources/view/log-highlight/syslog-v070.js', '/www/luci-static/resources/view/log-highlight/syslog.js']
 legacy += ['/www/luci-static/resources/log-highlight/extras-v090.js', '/www/luci-static/resources/log-highlight/engine-v090.js', '/www/luci-static/resources/log-highlight/config-v090.js', '/www/luci-static/resources/log-highlight/viewer-v090.js', '/www/luci-static/resources/view/log-highlight/settings-v090.js', '/www/luci-static/resources/view/log-highlight/syslog-v090.js', '/www/luci-static/resources/view/log-highlight/dmesg-v090.js']
+legacy += [x.replace('v110b2','v100') for x in paths if '-v110b2.js' in x]
+legacy += [x.replace('v110b2','v110b1') for x in paths if '-v110b2.js' in x]
 head='''#!/bin/sh
-# luci-app-log-highlight 1.0.0, standalone installer
+# luci-app-log-highlight 1.1.0-beta.2, standalone installer
 set -eu
 STATE=/usr/share/log-highlight-beta
 MARK="$STATE/standalone"
@@ -27,6 +29,7 @@ installed_pkg && fail "Package-managed installation detected; uninstall it with 
 refresh() {
     # Dispatcher hashes menu definitions; rpcd reloads its ACL after restart.
     rm -f /tmp/luci-indexcache* /tmp/luci-modulecache* 2>/dev/null || true
+    if [ "${LH_UPDATE:-0}" = 1 ]; then (sleep 3; /etc/init.d/rpcd restart) </dev/null >/dev/null 2>&1 & return; fi
     if [ -x /etc/init.d/rpcd ]; then /etc/init.d/rpcd restart || printf '%s\\n' "RPC restart failed; restart rpcd manually."; fi
 }
 case "${1:-}" in
@@ -95,18 +98,18 @@ INSTALLING=1
 for f in $FILES; do
     mkdir -p "$(dirname "$f")"
     cp "$STAGE$f" "$f.lh-new"
-    chmod 644 "$f.lh-new"
+    case "$f" in */libexec/rpcd/log-highlight) chmod 755 "$f.lh-new" ;; *) chmod 644 "$f.lh-new" ;; esac
     mv -f "$f.lh-new" "$f"
 done
 if [ ! -e "$CONFIG" ]; then
     cp "$STAGE$CONFIG" "$CONFIG"
     chmod 644 "$CONFIG"
 fi
-printf '%s\\n' '1.0.0' > "$MARK"
+printf '%s\\n' '1.1.0-beta.2' > "$MARK"
 COMMITTED=1
 if [ "$UPGRADE" = 1 ]; then for f in $LEGACY; do rm -f "$f"; done; fi
 refresh
-echo "Installed Log Highlight 1.0.0."
+echo "Installed Log Highlight 1.1.0-beta.2."
 echo "Sign out of LuCI, sign in again, and press Ctrl+F5."
 '''
 Path('install-log-highlight.sh').write_text(head+''.join(body)+tail)

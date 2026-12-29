@@ -2,7 +2,7 @@ name: Build Log Highlight
 on:
   workflow_dispatch:
   push:
-    tags: ['v1.0.0']
+    tags: ['v1.1.0-beta.2']
 permissions:
   contents: read
 jobs:
@@ -16,6 +16,7 @@ jobs:
           sh -n install-log-highlight.sh
           for test in tests/*.js; do node "$test"; done
           python3 tests/test-installer.py
+          python3 tests/test-update.py
       - name: Fetch pinned ImageBuilders
         run: |
           for version in 25.12.6 24.10.4; do
@@ -29,10 +30,10 @@ jobs:
           bash build.sh openwrt-imagebuilder-25* apk
           bash build.sh openwrt-imagebuilder-24* ipk
           bash tests/packages.sh openwrt-imagebuilder-25* openwrt-imagebuilder-24*
-          cp install-log-highlight.sh dist/install-log-highlight-1.0.0.sh
+          cp install-log-highlight.sh dist/install-log-highlight-1.1.0-beta.2.sh
           cd dist
           sha256sum *.apk *.ipk *.sh > SHA256SUMS
       - uses: actions/upload-artifact@v4
         with:
-          name: luci-app-log-highlight-1.0.0
+          name: luci-app-log-highlight-1.1.0-beta.2
           path: dist/

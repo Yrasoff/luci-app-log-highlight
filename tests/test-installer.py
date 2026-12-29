@@ -16,7 +16,7 @@ with tempfile.TemporaryDirectory() as td:
     native.write_text('native')
     def prepare(src):
         s=src.read_text()
-        for prefix in ['/www/','/usr/share/','/etc/config/','/etc/init.d/','/tmp/luci']:
+        for prefix in ['/www/','/usr/libexec/','/usr/share/','/etc/config/','/etc/init.d/','/tmp/luci']:
             s=s.replace(prefix,str(fake)+prefix)
         s=s.replace('[ -d /usr/share/luci/menu.d ]','[ -d '+str(fake)+'/usr/share/luci/menu.d ]').replace('[ -d /www/luci-static/resources/view/status ]','[ -d '+str(fake)+'/www/luci-static/resources/view/status ]')
         return s
@@ -31,11 +31,11 @@ with tempfile.TemporaryDirectory() as td:
     run()
     assert cfg.read_bytes()==saved_cfg
     assert native.read_text()=='native'
-    assert not list(fake.rglob('*-v090.js'))
-    assert len(list(fake.rglob('*-v100.js')))==7
-    assert (fake/'usr/share/log-highlight-beta/standalone').read_text().strip()=='1.0.0'
-    run('--remove')
     assert not list(fake.rglob('*-v100.js'))
+    assert len(list(fake.rglob('*-v110b2.js')))==7
+    assert (fake/'usr/share/log-highlight-beta/standalone').read_text().strip()=='1.1.0-beta.2'
+    run('--remove')
+    assert not list(fake.rglob('*-v110b2.js'))
     assert cfg.read_bytes()==saved_cfg
     assert native.read_text()=='native'
     assert not (fake/'usr/share/luci/menu.d/zz-luci-app-log-highlight.json').exists()

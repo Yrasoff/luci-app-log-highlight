@@ -16,6 +16,8 @@ done
 "$opkg" -f "$d/opkg.conf" -o "$d/ipk" install "$PWD"/dist/*.ipk
 for kind in apk ipk; do
  diff -r luci-app-log-highlight/htdocs "$d/$kind/www"
+ test -x "$d/$kind/usr/libexec/rpcd/log-highlight"
+ diff -r luci-app-log-highlight/root/usr/libexec "$d/$kind/usr/libexec"
  diff -r luci-app-log-highlight/root/usr/share "$d/$kind/usr/share"
  cmp luci-app-log-highlight/root/etc/config/log-highlight "$d/$kind/etc/config/log-highlight"
 done
