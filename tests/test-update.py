@@ -29,15 +29,15 @@ with tempfile.TemporaryDirectory() as tmp:
         return r.get('status',r.get('error'))
     (d/'marker').touch()
     for mode in ('apk','ipk','sh'):
-        v='1.1.0-beta.10'
+        v='1.2.0-beta.10'
         assert run('stable','1.0.0')=='older'
         assert run('stable','1.0.0','install')=='changed'
-        assert run('beta','1.1.0-beta.2')=='same'
+        assert run('stable','1.1.1')=='same'
         assert run('stable',v)=='index'
         assert run('beta','1.1.0')=='index'
         assert run('beta',v)=='new'
         assert run('beta',v,'install','1.1.0-beta.3')=='changed'
         assert run('beta',v,'install',bad=True)=='checksum'
         assert run('beta',v,'install')=='installed'
-        assert run('stable','1.1.0','install')=='installed'
+        assert run('stable','1.2.0','install')=='installed'
 print('PASS: channel and version checks, checksum, mocked apk/ipk/standalone installation')

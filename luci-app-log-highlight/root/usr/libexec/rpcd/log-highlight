@@ -1,5 +1,5 @@
 #!/bin/sh
-current=1.1.0-beta.2
+current=1.1.1
 repo=Yrasoff/luci-app-log-highlight
 pkg=luci-app-log-highlight
 fail() { printf '{"error":"%s"}\n' "$1"; exit 0; }

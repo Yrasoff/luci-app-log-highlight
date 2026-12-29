@@ -1,9 +1,9 @@
 'use strict';
 'require view';
 'require rpc';
-'require log-highlight.engine-v110b2 as engine';
-'require log-highlight.config-v110b2 as config';
-'require log-highlight.extras-v110b2 as extras';
+'require log-highlight.engine-v111 as engine';
+'require log-highlight.config-v111 as config';
+'require log-highlight.extras-v111 as extras';
 
 const tr=(en,ru)=>/^ru\b/i.test(document.documentElement.lang||L.env.lang||'')?ru:en;
 const labels={
@@ -45,8 +45,8 @@ function updates(blocked,lock){
     const check=api('check',['channel']),install=api('install',['channel','version']);
     const info=E('span',{role:'status',style:'overflow-wrap:anywhere'});
     const channels=['stable','beta'];
-    let selected='beta',target=null,working=false;
-    try{if(localStorage.getItem('lh.channel')==='stable')selected='stable';}catch(e){}
+    let selected='stable',target=null,working=false;
+    try{if(localStorage.getItem('lh.channel')==='beta')selected='beta';}catch(e){}
     const choices=channels.map((key,i)=>btn(i?tr('Beta','Бета'):tr('Stable','Стабильный'),'cbi-button-neutral',()=>{
         selected=key;target=null;info.textContent='';
         try{localStorage.setItem('lh.channel',selected);}catch(e){}
@@ -168,7 +168,7 @@ return view.extend({
     handleSaveApply:null,handleSave:null,handleReset:null,
     async load(){try{return await config.load();}catch(e){return {error:String(e.message||e)};}},
     render(initial){
-        if(initial.error)return E('div',{},[E('h2',{},'Log Highlight 1.1.0-beta.2'),E('p',{},tr('Cannot read configuration: ','Не удалось прочитать конфигурацию: ')+initial.error)]);
+        if(initial.error)return E('div',{},[E('h2',{},'Log Highlight 1.1.1'),E('p',{},tr('Cannot read configuration: ','Не удалось прочитать конфигурацию: ')+initial.error)]);
         let original=copy(initial.state),draft=copy(original),pending=initial.pending,busy=false;
         const root=E('div',{'class':'lh-editor'});
         const flagsPanel=E('div',{'class':'lh-editor-panel'});
@@ -231,7 +231,22 @@ return view.extend({
                     const state=E('small',{}),b=E('button',{type:'button'},[
                         E('span',{},key==='enabled'?tr('Highlighting','Подсветка'):tr(en,ru)),state]);
                     function paintFlag(){b.setAttribute('aria-pressed',String(draft.flags[key]));state.textContent=draft.flags[key]?tr('On','Включено'):tr('Off','Выключено');}
-                    b.addEventListener('click',()=>{draft.flags[key]=!draft.flags[key];paintFlag();sync();});
+                    b.addEventListener('click',()=>run(async()=>{
+                        // Only the clicked switch is committed. Preserve all local edits.
+                        const next=copy(original);
+                        next.flags[key]=!draft.flags[key];
+                        state.textContent=tr('Saving…','Сохранение…');
+                        try{
+                            original=await config.save(original,next);
+                            draft.flags[key]=original.flags[key];
+                            message.textContent=tr('Saved.','Сохранено.');
+                        }catch(e){
+                            paintFlag();
+                            state.textContent=tr('Save failed','Ошибка сохранения');
+                            throw e;
+                        }
+                        paintFlag();
+                    }));
                     dual.appendChild(b);paintFlag();continue;
                 }
                 if(key==='ipv6')continue;
@@ -366,7 +381,7 @@ return view.extend({
         rulesPanel.appendChild(E('h3',{},tr('Custom rules','Пользовательские правила')));
         rulesPanel.appendChild(E('p',{},tr('First match wins; case-sensitive. Add or delete locally, then save.','Первое совпадение имеет высший приоритет. Учитывается регистр. Добавление и удаление выполняются локально до сохранения.')));
         rulesPanel.appendChild(list);rulesPanel.appendChild(add);
-        root.appendChild(E('style',{},css));root.appendChild(E('h2',{},'Log Highlight 1.1.0-beta.2'));
+        root.appendChild(E('style',{},css));root.appendChild(E('h2',{},'Log Highlight 1.1.1'));
         root.appendChild(updates(()=>busy||pending||config.different(original,draft),v=>{busy=v;sync();}));
         root.appendChild(pendingPanel);root.appendChild(flagsPanel);root.appendChild(builtinPanel);root.appendChild(noisePanel);root.appendChild(rulesPanel);
         root.appendChild(E('div',{'class':'lh-editor-actions'},[exportBtn,importBtn,importFile,stateLabel,reset,save]));root.appendChild(message);

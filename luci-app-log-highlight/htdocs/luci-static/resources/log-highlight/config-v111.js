@@ -1,6 +1,6 @@
 'use strict';
 'require rpc';
-'require log-highlight.engine-v110b2 as engine';
+'require log-highlight.engine-v111 as engine';
 
 const NAME='log-highlight';
 const get=rpc.declare({object:'uci',method:'get',params:['config'],expect:{values:{}},reject:true});
