@@ -1,4 +1,4 @@
-1.0.0
-b9a072d20461b0f3be004262bec1cab048e7163080ab126cc60c954a399604d1  install-log-highlight-1.0.0.sh
-90c62af745fa83a457b3a64d77dcf014cc0a896387eb3a86070c1fa7fdf2e1ab  luci-app-log-highlight-1.0.0-r1.apk
-50ae7b16a9fcf734a988ea7cba1c70affc4ae88fd17770219de656f2db1249dd  luci-app-log-highlight_1.0.0-r1_all.ipk
+1.1.1
+d2d43e0b104aec1e27b332e68a0c57788b15c32f8f79835c2ac4f25c9c48a8f9  install-log-highlight-1.1.1.sh
+ebeced7478aca98e589c186b0f15f6d999af7fd5d592a4a5787d111a599e77c8  luci-app-log-highlight-1.1.1-r1.apk
+fff2156b6da5a32ef799b7d7a6153bd4be337cd82bd334a1940c6cd1b148a3bb  luci-app-log-highlight_1.1.1-r1_all.ipk
